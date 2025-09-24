@@ -1,29 +1,14 @@
 // Минимальный Worker для обработки форм и Telegram бота
 
-// Получаем переменные окружения из Cloudflare Workers
-const BOT_TOKEN = typeof BOT_TOKEN_ENV !== 'undefined' ? BOT_TOKEN_ENV : process.env?.BOT_TOKEN_ENV;
+const BOT_TOKEN = BOT_TOKEN_ENV;
 if (!BOT_TOKEN) {
   throw new Error('BOT_TOKEN_ENV environment variable is required.');
 }
 
-const CHAT_ID = typeof CHAT_ID_ENV !== 'undefined' ? CHAT_ID_ENV : process.env?.CHAT_ID_ENV;
+const CHAT_ID = CHAT_ID_ENV;
 if (!CHAT_ID) {
   throw new Error('CHAT_ID_ENV environment variable is required.');
 }
-
-// Дополнительная валидация переменных
-if (typeof BOT_TOKEN !== 'string' || BOT_TOKEN.length < 10) {
-  throw new Error('BOT_TOKEN_ENV must be a valid Telegram bot token');
-}
-
-if (typeof CHAT_ID !== 'string' || (!CHAT_ID.startsWith('-') && !CHAT_ID.match(/^\d+$/))) {
-  throw new Error('CHAT_ID_ENV must be a valid Telegram chat ID');
-}
-
-console.log('✅ Environment variables validated:', {
-  botTokenLength: BOT_TOKEN.length,
-  chatIdFormat: CHAT_ID.substring(0, 3) + '...'
-});
 
 const WEBAPP_URL = 'https://ephemeral-ganache-db979c.netlify.app/order.html';
 
@@ -256,53 +241,17 @@ async function handleRequest(request) {
   if (request.method === 'POST' && url.pathname === '/') {
     try {
       console.log('Form submission received at:', new Date().toISOString());
-      
-      // Проверяем наличие переменных окружения
-      if (!BOT_TOKEN || !CHAT_ID) {
-        console.error('❌ Missing environment variables:', { hasBotToken: !!BOT_TOKEN, hasChatId: !!CHAT_ID });
-        return new Response(JSON.stringify({
-          error: 'Сервер не настроен правильно. Обратитесь к администратору.',
-          details: 'Missing environment variables'
-        }), {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': corsOrigin
-          }
-        });
-      }
-      
-      let formData;
-      try {
-        formData = await request.formData();
-        console.log('✅ FormData parsed successfully');
-      } catch (formError) {
-        console.error('❌ Error parsing FormData:', formError);
-        return new Response(JSON.stringify({
-          error: 'Ошибка обработки данных формы',
-          details: formError.message
-        }), {
-          status: 400,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': corsOrigin
-          }
-        });
-      }
-      
+      const formData = await request.formData();
       const get = k => sanitizeInput(formData.get(k) || '');
       
       // Получаем данные пользователя
       const userIdFromForm = get('telegram_user_id') || get('telegram_id');
       const currentTime = Date.now();
       
-      console.log('📋 Processing form for user:', userIdFromForm || 'anonymous');
-      
       // Защита от дублирования (10 секунд)
       if (userIdFromForm && recentSubmissions.has(userIdFromForm)) {
         const lastSubmission = recentSubmissions.get(userIdFromForm);
         if (currentTime - lastSubmission < 10000) {
-          console.log('⚠️ Duplicate submission blocked for user:', userIdFromForm);
           return new Response(JSON.stringify({
             ok: true, 
             message: 'Заказ уже был отправлен недавно'
@@ -522,29 +471,15 @@ async function handleRequest(request) {
       // Отправляем в группу
       let photoCounter = 0;
       
-      try {
-        if (photos && photos.length > 0) {
-          console.log(`📷 Attempting to send ${photos.length} photos`);
-          await sendPhoto(photos[0], adminCaption);
-          photoCounter = 1;
-          for (let i = 1; i < photos.length; i++) {
-            photoCounter++;
-            await sendPhoto(photos[i], `📷 Фото №${photoCounter} к заказу #${orderId}`);
-          }
-          console.log(`✅ All ${photos.length} photos sent successfully`);
-        } else {
-          console.log('⚠️ No photos attached, sending text message');
-          await sendMessage(CHAT_ID, adminCaption + '\n❌ Фотографии не приложены');
+      if (photos && photos.length > 0) {
+        await sendPhoto(photos[0], adminCaption);
+        photoCounter = 1;
+        for (let i = 1; i < photos.length; i++) {
+          photoCounter++;
+          await sendPhoto(photos[i], `📷 Фото №${photoCounter} к заказу #${orderId}`);
         }
-      } catch (telegramError) {
-        console.error('❌ Error sending photos to Telegram:', telegramError);
-        // Пробуем отправить хотя бы текстовое сообщение
-        try {
-          await sendMessage(CHAT_ID, adminCaption + `\n❌ Ошибка отправки фотографий: ${telegramError.message}`);
-        } catch (fallbackError) {
-          console.error('❌ Failed to send fallback message:', fallbackError);
-          // Это критическая ошибка, но не останавливаем весь процесс
-        }
+      } else {
+        await sendMessage(CHAT_ID, adminCaption + '\n❌ Фотографии не приложены');
       }
 
       // Отправляем подпись пластика если есть
@@ -662,35 +597,6 @@ async function handleRequest(request) {
     }
   }
 
-  // Тестовый эндпоинт для проверки конфигурации
-  if (url.pathname === '/test' && request.method === 'GET') {
-    const testInfo = {
-      status: '🚀 Worker работает!',
-      timestamp: new Date().toISOString(),
-      config: {
-        hasBotToken: !!BOT_TOKEN,
-        botTokenLength: BOT_TOKEN?.length || 0,
-        hasChatId: !!CHAT_ID,
-        chatIdFormat: CHAT_ID ? CHAT_ID.substring(0, 3) + '...' : 'not set',
-        kvAvailable: isKVAvailable()
-      },
-      endpoints: [
-        'POST / - form submission',
-        'POST /api/save-user - save user data',
-        'GET /api/get-user?id=... - get user data',
-        'POST /webhook - telegram webhook',
-        'GET /test - this test endpoint'
-      ]
-    };
-    
-    return new Response(JSON.stringify(testInfo, null, 2), {
-      headers: { 
-        'Content-Type': 'application/json; charset=utf-8',
-        'Access-Control-Allow-Origin': '*'
-      }
-    });
-  }
-
   return new Response('🚀 Worker работает! Время: ' + new Date().toISOString(), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' }
   });
@@ -794,16 +700,6 @@ async function handleStatusButton(message) {
 // Отправка фото
 async function sendPhoto(file, caption) {
   try {
-    console.log('📸 Sending photo to Telegram...', { 
-      fileType: file?.constructor?.name, 
-      fileSize: file?.size,
-      captionLength: caption?.length 
-    });
-    
-    if (!file) {
-      throw new Error('No file provided for photo upload');
-    }
-    
     const body = new FormData();
     body.append('chat_id', CHAT_ID);
     body.append('photo', file, 'photo.jpg');
@@ -814,18 +710,15 @@ async function sendPhoto(file, caption) {
       body
     });
     
-    console.log('📸 Telegram photo response status:', response.status);
-    
     const result = await response.json();
     if (!result.ok) {
-      console.error('❌ SendPhoto error:', result);
-      throw new Error(`Telegram API error: ${result.description || 'Unknown error'} (${result.error_code || 'no code'})`);
+      console.error('SendPhoto error:', result);
+      throw new Error(`Telegram API error: ${result.description || 'Unknown error'}`);
     }
     
-    console.log('✅ Photo sent successfully');
     return result;
   } catch (error) {
-    console.error('❌ SendPhoto exception:', error);
+    console.error('SendPhoto exception:', error);
     throw error;
   }
 }
@@ -833,12 +726,6 @@ async function sendPhoto(file, caption) {
 // Отправка сообщения
 async function sendMessage(chatId, text, replyMarkup = null) {
   try {
-    console.log('💬 Sending message to Telegram...', { 
-      chatId, 
-      textLength: text?.length,
-      hasMarkup: !!replyMarkup 
-    });
-    
     const body = {
       chat_id: chatId,
       text: text,
@@ -855,19 +742,14 @@ async function sendMessage(chatId, text, replyMarkup = null) {
       body: JSON.stringify(body)
     });
     
-    console.log('💬 Telegram message response status:', response.status);
-    
     const result = await response.json();
     if (!result.ok) {
-      console.error('❌ SendMessage error:', result);
-      throw new Error(`Telegram API error: ${result.description || 'Unknown error'} (${result.error_code || 'no code'})`);
+      console.error('SendMessage error:', result);
     }
     
-    console.log('✅ Message sent successfully');
     return result;
   } catch (error) {
-    console.error('❌ SendMessage exception:', error);
-    throw error;
+    console.error('SendMessage exception:', error);
   }
 }
 
