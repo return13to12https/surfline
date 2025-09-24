@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Исправленная загрузка файлов</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f8f9fa;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .signature-canvas {
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            margin: 15px 0;
+            cursor: crosshair;
+            background: white;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .controls {
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-success { background: #28a745; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-primary { background: #007bff; color: white; }
+        
+        .log {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin: 15px 0;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status-success { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        
+        h1 { color: #333; text-align: center; }
+        
+        /* Скрытый input файла */
+        input[type="file"] {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📂 Тест исправленной загрузки файлов</h1>
+        <p>Проверяем что ошибка "signature.loadFromFile is not a function" исправлена.</p>
+        
+        <canvas id="signature-canvas-plastic" 
+                class="signature-canvas"
+                data-signature-canvas
+                data-signature-type="plastic"
+                width="600" height="300"></canvas>
+        
+        <div class="controls">
+            <button class="btn btn-secondary" 
+                    data-signature-clear="plastic">
+                🗑️ ОЧИСТИТЬ
+            </button>
+            
+            <button class="btn btn-success" 
+                    data-signature-confirm="plastic">
+                💾 СОХРАНИТЬ ПОДПИСЬ
+            </button>
+            
+            <button class="btn btn-primary" 
+                    data-signature-upload="plastic">
+                📂 ЗАГРУЗИТЬ ФАЙЛ
+            </button>
+        </div>
+        
+        <!-- Скрытый input для загрузки файлов -->
+        <input type="file" 
+               data-signature-file="plastic"
+               accept="image/*">
+        
+        <div id="status" class="status status-success">
+            <strong>Статус:</strong> Готов к тестированию загрузки файлов
+        </div>
+        
+        <div class="log" id="log">Готов к работе...\n</div>
+    </div>
+
+    <!-- Perfect-Freehand -->
+    <script src="assets_form/perfect-freehand.min.js"></script>
+    <!-- Исправленная система подписей -->
+    <script src="assets_form/signature-canvas-perfect.js"></script>
+    
+    <script>
+        function log(message) {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+            console.log(message);
+        }
+        
+        function updateStatus(message, type = 'success') {
+            const statusElement = document.getElementById('status');
+            statusElement.className = `status status-${type}`;
+            statusElement.innerHTML = `<strong>Статус:</strong> ${message}`;
+        }
+        
+        // Мониторинг инициализации
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Страница загружена');
+            
+            setTimeout(function() {
+                if (window.signatureManager) {
+                    log('✅ PerfectSignatureManager инициализирован');
+                    
+                    const signature = window.signatureManager.signatures.get('plastic');
+                    if (signature) {
+                        log('✅ Подпись пластика готова');
+                        updateStatus('Система готова. Попробуйте загрузить файл!', 'success');
+                    } else {
+                        log('❌ Подпись пластика НЕ найдена');
+                        updateStatus('Ошибка инициализации', 'error');
+                    }
+                } else {
+                    log('❌ SignatureManager НЕ найден');
+                    updateStatus('Ошибка загрузки системы', 'error');
+                }
+            }, 500);
+        });
+        
+        // Перехватываем события загрузки
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('[data-signature-file="plastic"]')) {
+                const file = e.target.files[0];
+                if (file) {
+                    log(`📂 Выбран файл: ${file.name} (${(file.size / 1024).toFixed(1)} КБ)`);
+                    updateStatus('Загрузка файла...', 'success');
+                }
+            }
+        });
+        
+        // Перехватываем консольные логи
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            const message = args.join(' ');
+            if (message.includes('📂') || message.includes('✅') || message.includes('📁')) {
+                log(message);
+                
+                if (message.includes('успешно загружен')) {
+                    updateStatus('✅ Файл загружен успешно!', 'success');
+                }
+            }
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            const message = args.join(' ');
+            if (message.includes('❌') || message.includes('Ошибка')) {
+                log(`❌ ОШИБКА: ${message}`);
+                updateStatus('❌ Ошибка загрузки файла', 'error');
+            }
+        };
+    </script>
+</body>
+</html> 

@@ -1,0 +1,51 @@
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.form-group {
+  flex: 1;
+}
+
+.form-group.optional label,
+.form-group.optional input {
+  font-style: italic;
+}
+
+
+/* Styles for date issue field */
+.form-group.date-group .input-icon-wrapper {
+  position: relative;
+}
+.form-group.date-group .input-icon-wrapper i {
+  position: absolute;
+  left: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.form-group.date-group .input-icon-wrapper input {
+  padding-left: 2rem;
+}
+/* ensure date input matches height */
+.form-group input[type="date"] {
+  height: 2.5rem;
+  padding: 0 0.5rem;
+}
+
+
+/* Smooth scroll and transition for dropdown content */
+.dropdown-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-in-out;
+  scroll-behavior: smooth;
+}
+
+/* When dropdown has 'open' or 'show' class, adjust max-height */
+.dropdown.open .dropdown-content,
+.dropdown.show .dropdown-content {
+  max-height: 300px; /* adjust as needed */
+  overflow-y: auto;
+}

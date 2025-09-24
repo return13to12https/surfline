@@ -1,0 +1,19 @@
+{
+  "name": "telegram-bot-netlify",
+  "version": "1.0.0",
+  "description": "Telegram бот с Netlify Functions для обработки request_id",
+  "main": "netlify/functions/webhook.js",
+  "scripts": {
+    "build": "echo 'No build needed'",
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+} 

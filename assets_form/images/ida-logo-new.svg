@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="460" height="120" viewBox="0 0 460 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Круглый логотип IDA слева -->
+  <g transform="translate(5, 5)">
+    <!-- Внешний круг -->
+    <circle cx="55" cy="55" r="53" fill="none" stroke="#00BFFF" stroke-width="4"/>
+    <!-- Второй круг -->
+    <circle cx="55" cy="55" r="46" fill="none" stroke="#00BFFF" stroke-width="3"/>
+    <!-- Третий круг -->
+    <circle cx="55" cy="55" r="39" fill="none" stroke="#00BFFF" stroke-width="2"/>
+    <!-- Внутренний круг -->
+    <circle cx="55" cy="55" r="32" fill="none" stroke="#00BFFF" stroke-width="2"/>
+    
+    <!-- Горизонтальная линия глобуса -->
+    <line x1="23" y1="55" x2="87" y2="55" stroke="#00BFFF" stroke-width="2"/>
+    
+    <!-- Вертикальные эллипсы глобуса -->
+    <ellipse cx="55" cy="55" rx="32" ry="18" fill="none" stroke="#00BFFF" stroke-width="2"/>
+    <ellipse cx="55" cy="55" rx="18" ry="32" fill="none" stroke="#00BFFF" stroke-width="2"/>
+    
+    <!-- IDA текст в центре круга -->
+    <text x="55" y="48" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#00BFFF">IDA</text>
+    <text x="55" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="normal" fill="#00BFFF">ASSOCIATION</text>
+  </g>
+  
+  <!-- Текст справа от логотипа -->
+  <g transform="translate(130, 15)">
+    <text x="0" y="28" font-family="Arial, sans-serif" font-size="28" font-weight="900" fill="#000000">INDEPENDENT</text>
+    <text x="0" y="58" font-family="Arial, sans-serif" font-size="28" font-weight="900" fill="#000000">DRIVERS</text>
+    <text x="0" y="88" font-family="Arial, sans-serif" font-size="28" font-weight="900" fill="#000000">ASSOCIATE</text>
+  </g>
+</svg> 

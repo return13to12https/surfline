@@ -1,0 +1,123 @@
+@font-face {
+  font-family: 'idacars';
+  src:  url('fonts/idacars.eot?ejhzwj');
+  src:  url('fonts/idacars.eot?ejhzwj#iefix') format('embedded-opentype'),
+    url('fonts/idacars.ttf?ejhzwj') format('truetype'),
+    url('fonts/idacars.woff?ejhzwj') format('woff'),
+    url('fonts/idacars.svg?ejhzwj#idacars') format('svg');
+  font-weight: normal;
+  font-style: normal;
+}
+.checkbox {
+	position:relative;
+	padding-left:25px;
+}
+.checkbox input[type=checkbox] {
+	display:none;
+}
+.checkbox label:after {
+	content:'';
+	display:block;
+	height:14px;
+	width:14px;
+	outline:1px solid #939598;
+	position:absolute;
+	top:0;
+	left:0;
+}
+.checkbox input[type=checkbox]:checked + label:after {
+	outline:1px solid #939598;
+	border:2px solid #fff;
+	width:10px;
+	height:10px;
+	background-color:#63849F;
+}
+[class^="icon-"], [class*=" icon-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'idacars' !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-B3WSkoNnc:before {
+  content: "\e90d";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-I46O649yAw-(1)2:before {
+  content: "\e90e";
+}
+.icon-I46O649yAw:before {
+  content: "\e90f";
+}
+.icon-BIPGvMSuMg:before {
+  content: "\e901";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-m5sViUIMvu:before {
+  content: "\e902";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-SNqovGzzCE:before {
+  content: "\e903";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-UDwmu0UdTn:before {
+  content: "\e904";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-LWogo95uw:before {
+  content: "\e905";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-OKIJlhJMLf:before {
+  content: "\e906";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-rRQMXIj4Hs:before {
+  content: "\e907";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-QcUnJDXNK1:before {
+  content: "\e908";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-qK0RbEn1qy:before {
+  content: "\e909";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-uHJNyabi0T:before {
+  content: "\e90a";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-cNfytzMvi0:before {
+  content: "\e90b";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-sC14fJjVlb:before {
+  content: "\e90c";
+  font-size: xx-large;
+  color: #535353;
+}
+.icon-I46O649yAw-(1):before {
+  content: "\e900";
+}

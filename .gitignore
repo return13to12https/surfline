@@ -1,0 +1,43 @@
+# Environment variables
+.env
+.env.local
+.env.production
+.env.development
+
+# Sensitive configuration files
+config.json
+secrets.json
+*.key
+*.pem
+
+# Logs
+*.log
+logs/
+
+# Node modules
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Cloudflare specific
+wrangler.toml.backup
+.dev.vars
+
+# Netlify
+.netlify/ 

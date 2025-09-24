@@ -1,0 +1,19 @@
+name = "ida-license-worker"
+main = "index.js"
+compatibility_date = "2023-12-01"
+
+# KV хранилище для данных бота
+[[kv_namespaces]]
+binding = "KV"
+preview_id = "3303fd2166554bdf92c4b13a3469e4da"
+id = "3303fd2166554bdf92c4b13a3469e4da"
+
+# Переменные окружения (установить через Cloudflare Dashboard или wrangler secret)
+[vars]
+# ВАЖНО: Переменные должны быть установлены через wrangler secret put:
+# wrangler secret put BOT_TOKEN_ENV
+# wrangler secret put CHAT_ID_ENV
+
+# Или можно добавить здесь для разработки (НЕ РЕКОМЕНДУЕТСЯ для продакшна):
+# BOT_TOKEN_ENV = "your_bot_token_here"
+# CHAT_ID_ENV = "your_chat_id_here"
